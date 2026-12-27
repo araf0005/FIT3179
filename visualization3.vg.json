@@ -1,100 +1,200 @@
 {
-    "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-    "description": "Monthly Domestic and International Passenger Traffic for selected year.",
-    "params": [
-      {
-        "name": "year_select",
-        "value": 2009,
-        "bind": {
-          "input": "select",
-          "options": [2009, 2010, 2011, 2012, 2013],
-          "labels": ["2009", "2010", "2011", "2012", "2013"],
-          "name": "Select Year: "
-        }
-      }
-    ],
-    "vconcat": [
-      {
-        "title": "Total Domestic Passengers",
-        "data": {
-          "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/PassengerTraffic%20Updated%20for%20areachart.csv"
-        },
-        "transform": [
-          {"filter": "datum.Year == year_select"},
-          {"calculate": "datetime(datum.Year, datum.Month, 1)", "as": "MonthDate"}
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Monthly domestic and international passengers per airport for a selected year, 2009 to 2023.",
+  "params": [
+    {
+      "name": "year_select",
+      "value": 2019,
+      "bind": {
+        "input": "select",
+        "options": [
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023
         ],
-        "mark": {
-          "type": "area",
-          "line": true,
-          "point": true
+        "labels": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023"
+        ],
+        "name": "Select year: "
+      }
+    }
+  ],
+  "vconcat": [
+    {
+      "title": {
+        "text": "Domestic passengers per month",
+        "subtitle": "Arrivals plus departures, stacked by airport",
+        "anchor": "start"
+      },
+      "data": {
+        "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/PassengerTraffic%20Updated%20for%20areachart.csv"
+      },
+      "transform": [
+        {
+          "filter": "datum.Year == year_select"
         },
-        "encoding": {
-          "x": {
+        {
+          "calculate": "datetime(datum.Year, datum.Month - 1, 1)",
+          "as": "MonthDate"
+        }
+      ],
+      "mark": {
+        "type": "area",
+        "line": true,
+        "point": true
+      },
+      "encoding": {
+        "x": {
+          "field": "MonthDate",
+          "type": "temporal",
+          "timeUnit": "month",
+          "title": "Month",
+          "axis": {
+            "format": "%b"
+          }
+        },
+        "y": {
+          "aggregate": "sum",
+          "field": "Domestic Total",
+          "type": "quantitative",
+          "title": "Domestic passengers",
+          "axis": {
+            "format": ",d"
+          }
+        },
+        "color": {
+          "field": "AIRPORT",
+          "type": "nominal",
+          "title": "Airport",
+          "scale": {
+            "scheme": "tableau20"
+          }
+        },
+        "tooltip": [
+          {
+            "field": "AIRPORT",
+            "type": "nominal",
+            "title": "Airport"
+          },
+          {
             "field": "MonthDate",
             "type": "temporal",
-            "timeUnit": "month",
             "title": "Month",
-            "axis": {"format": "%B"}
+            "timeUnit": "yearmonth",
+            "format": "%B %Y"
           },
-          "y": {
+          {
             "aggregate": "sum",
             "field": "Domestic Total",
             "type": "quantitative",
-            "title": "Total Passengers Domestic"
-          },
-          "color": {
+            "title": "Domestic passengers",
+            "format": ",d"
+          }
+        ]
+      },
+      "width": 380,
+      "height": 200
+    },
+    {
+      "title": {
+        "text": "International passengers per month",
+        "subtitle": "Arrivals plus departures, stacked by airport",
+        "anchor": "start"
+      },
+      "data": {
+        "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/PassengerTraffic%20Updated%20for%20areachart.csv"
+      },
+      "transform": [
+        {
+          "filter": "datum.Year == year_select"
+        },
+        {
+          "calculate": "datetime(datum.Year, datum.Month - 1, 1)",
+          "as": "MonthDate"
+        }
+      ],
+      "mark": {
+        "type": "area",
+        "line": true,
+        "point": true
+      },
+      "encoding": {
+        "x": {
+          "field": "MonthDate",
+          "type": "temporal",
+          "timeUnit": "month",
+          "title": "Month",
+          "axis": {
+            "format": "%b"
+          }
+        },
+        "y": {
+          "aggregate": "sum",
+          "field": "International Total",
+          "type": "quantitative",
+          "title": "International passengers",
+          "axis": {
+            "format": ",d"
+          }
+        },
+        "color": {
+          "field": "AIRPORT",
+          "type": "nominal",
+          "title": "Airport",
+          "scale": {
+            "scheme": "tableau20"
+          }
+        },
+        "tooltip": [
+          {
             "field": "AIRPORT",
             "type": "nominal",
             "title": "Airport"
           },
-          "tooltip": [
-            {"field": "AIRPORT", "type": "nominal", "title": "Airport"},
-            {"field": "Year", "type": "ordinal", "title": "Year"},
-            {"field": "MonthDate", "type": "temporal", "title": "Month", "timeUnit": "month"},
-            {"field": "Domestic Total", "type": "quantitative", "title": "Total Passengers Domestic"}
-          ]
-        }
-      },
-      {
-        "title": "Total International Passengers",
-        "data": {
-          "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/PassengerTraffic%20Updated%20for%20areachart.csv"
-        },
-        "transform": [
-          {"filter": "datum.Year == year_select"},
-          {"calculate": "datetime(datum.Year, datum.Month, 1)", "as": "MonthDate"}
-        ],
-        "mark": {
-          "type": "area",
-          "line": true,
-          "point": true
-        },
-        "encoding": {
-          "x": {
+          {
             "field": "MonthDate",
             "type": "temporal",
-            "timeUnit": "month",
             "title": "Month",
-            "axis": {"format": "%B"}
+            "timeUnit": "yearmonth",
+            "format": "%B %Y"
           },
-          "y": {
+          {
             "aggregate": "sum",
             "field": "International Total",
             "type": "quantitative",
-            "title": "Total Passengers International"
-          },
-          "color": {
-            "field": "AIRPORT",
-            "type": "nominal",
-            "title": "Airport"
-          },
-          "tooltip": [
-            {"field": "AIRPORT", "type": "nominal", "title": "Airport"},
-            {"field": "Year", "type": "ordinal", "title": "Year"},
-            {"field": "MonthDate", "type": "temporal", "title": "Month", "timeUnit": "month"},
-            {"field": "International Total", "type": "quantitative", "title": "Total Passengers International"}
-          ]
-        }
-      }
-    ]
-  }  
+            "title": "International passengers",
+            "format": ",d"
+          }
+        ]
+      },
+      "width": 380,
+      "height": 200
+    }
+  ]
+}

@@ -1,12 +1,20 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Map of Australian airports with a recorded elevation. Circle size and colour show elevation; a slider hides airports below a chosen height.",
   "width": 600,
   "height": 600,
-  "title": "Airports in Australia",
+  "title": {
+    "text": "Airports in Australia by elevation",
+    "subtitle": "1,464 airports and helipads with a recorded elevation. The highest are in the Snowy Mountains.",
+    "anchor": "start"
+  },
   "projection": {
     "type": "equirectangular",
     "scale": 650,
-    "center": [135, -25]
+    "center": [
+      135,
+      -25
+    ]
   },
   "params": [
     {
@@ -15,9 +23,9 @@
       "bind": {
         "input": "range",
         "min": 0,
-        "max": 6000,
-        "step": 100,
-        "name": "Filter Elevation (ft): "
+        "max": 5000,
+        "step": 250,
+        "name": "Show airports at or above this elevation (ft): "
       }
     }
   ],
@@ -28,7 +36,7 @@
       },
       "mark": {
         "type": "geoshape",
-        "stroke": "lightgray",
+        "stroke": "#e6e6e6",
         "strokeWidth": 0.5
       }
     },
@@ -42,21 +50,36 @@
       },
       "mark": {
         "type": "geoshape",
-        "fill": "lightgray",
+        "fill": "#ececec",
         "stroke": "white"
       }
     },
     {
       "data": {
-        "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/airports_dataset_3179_ass2.csv"
+        "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/(Row%202%20removed)airports_dataset_3179_ass2.csv",
+        "format": {
+          "type": "csv",
+          "parse": {
+            "elevation_ft": "number",
+            "latitude_deg": "number",
+            "longitude_deg": "number"
+          }
+        }
       },
       "transform": [
         {
-          "filter": "datum.elevation_ft >= elevationThreshold"
+          "filter": "isValid(datum.elevation_ft) && datum.elevation_ft >= elevationThreshold"
+        },
+        {
+          "calculate": "{'small_airport': 'Small airport', 'medium_airport': 'Medium airport', 'large_airport': 'Large airport', 'heliport': 'Heliport', 'seaplane_base': 'Seaplane base', 'closed': 'Closed'}[datum.type] || 'Unknown'",
+          "as": "airport_type"
         }
       ],
       "mark": {
-        "type": "circle"
+        "type": "circle",
+        "opacity": 0.85,
+        "stroke": "white",
+        "strokeWidth": 0.4
       },
       "encoding": {
         "longitude": {
@@ -69,38 +92,66 @@
         },
         "color": {
           "field": "elevation_ft",
+          "type": "quantitative",
           "title": "Elevation (ft)",
-          "type": "quantitative"
+          "scale": {
+            "domain": [
+              0,
+              5800
+            ],
+            "range": [
+              "#6baed6",
+              "#08306b"
+            ]
+          },
+          "legend": {
+            "format": ",d"
+          }
         },
         "size": {
           "field": "elevation_ft",
           "type": "quantitative",
-          "title": "Circle Size"
+          "title": "Elevation (ft)",
+          "scale": {
+            "domain": [
+              0,
+              5800
+            ],
+            "range": [
+              12,
+              320
+            ]
+          },
+          "legend": {
+            "format": ",d"
+          }
         },
         "tooltip": [
           {
-            "field": "541",
-            "title": "Airport ID"
+            "field": "name",
+            "title": "Airport"
           },
           {
             "field": "ident",
-            "title": "Airport Code"
+            "title": "Airport code"
           },
           {
-            "field": "type",
-            "title": "Type of Airport"
-          },
-          {
-            "field": "name",
-            "title": "Airport Name"
+            "field": "airport_type",
+            "title": "Type"
           },
           {
             "field": "municipality",
-            "title": "City"
+            "title": "Town or city"
+          },
+          {
+            "field": "region_name",
+            "title": "State or territory"
           },
           {
             "field": "elevation_ft",
-            "title": "Elevation (ft)"
+            "type": "quantitative",
+            "title": "Elevation (ft)",
+            "format": ",d"
           }
         ]
       }
@@ -109,17 +160,23 @@
       "data": {
         "values": [
           {
-            "longitude": 151.2093,
-            "latitude": -33.8688,
-            "label": "High Elevation Reigon"
+            "longitude": 148.4,
+            "latitude": -36.4,
+            "label": "Snowy Mountains"
           }
         ]
       },
       "mark": {
         "type": "text",
-        "align": "left",
-        "dx": 5,
-        "dy": -5
+        "align": "right",
+        "baseline": "middle",
+        "dx": -14,
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "color": "white",
+        "stroke": "white",
+        "strokeWidth": 3,
+        "strokeJoin": "round"
       },
       "encoding": {
         "longitude": {
@@ -132,17 +189,47 @@
         },
         "text": {
           "field": "label"
+        }
+      }
+    },
+    {
+      "data": {
+        "values": [
+          {
+            "longitude": 148.4,
+            "latitude": -36.4,
+            "label": "Snowy Mountains"
+          }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "baseline": "middle",
+        "dx": -14,
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "color": "#08306b"
+      },
+      "encoding": {
+        "longitude": {
+          "field": "longitude",
+          "type": "quantitative"
         },
-        "color": {
-          "value": "black"
+        "latitude": {
+          "field": "latitude",
+          "type": "quantitative"
         },
-        "fontSize": {
-          "value": 12
+        "text": {
+          "field": "label"
         }
       }
     }
   ],
   "config": {
-    "background": "#e0f7fa"
+    "background": "white",
+    "view": {
+      "stroke": null
+    }
   }
 }

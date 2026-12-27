@@ -1,81 +1,117 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Number of airports per state or territory, coloured by airport type, with a type filter.",
+  "title": {
+    "text": "Airports by state and territory",
+    "subtitle": [
+      "With all types shown, Queensland has the most (713),",
+      "then New South Wales (556) and Western Australia (508)."
+    ],
+    "anchor": "start"
+  },
   "data": {
     "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/(Row%202%20removed)airports_dataset_3179_ass2.csv"
   },
-  "transform": [
-    {
-      "filter": "AirportTypeSelection == null || datum.type == AirportTypeSelection"
-    }
-  ],
   "params": [
     {
       "name": "AirportTypeSelection",
+      "value": null,
       "bind": {
         "input": "select",
         "options": [
           null,
-          "closed",
-          "heliport",
-          "large_airport",
+          "small_airport",
           "medium_airport",
+          "large_airport",
+          "heliport",
           "seaplane_base",
-          "small_airport"
+          "closed"
         ],
         "labels": [
-          "Show All",
-          "Closed",
+          "All types",
+          "Small airport",
+          "Medium airport",
+          "Large airport",
           "Heliport",
-          "Large Airport",
-          "Medium Airport",
-          "Seaplane Base",
-          "Small Airport"
+          "Seaplane base",
+          "Closed"
         ],
-        "name": "Select Airport Type: "
+        "name": "Select airport type: "
       }
+    }
+  ],
+  "transform": [
+    {
+      "filter": "datum.region_name && datum.region_name != '(FPSOs)' && datum.type"
+    },
+    {
+      "filter": "AirportTypeSelection == null || datum.type == AirportTypeSelection"
+    },
+    {
+      "calculate": "{'small_airport': 'Small airport', 'medium_airport': 'Medium airport', 'large_airport': 'Large airport', 'heliport': 'Heliport', 'seaplane_base': 'Seaplane base', 'closed': 'Closed'}[datum.type]",
+      "as": "airport_type"
     }
   ],
   "layer": [
     {
       "mark": "bar",
       "encoding": {
-        "x": {
-          "field": "local_region",
+        "y": {
+          "field": "region_name",
           "type": "nominal",
-          "title": "Local Region"
+          "title": null,
+          "sort": "-x",
+          "axis": {
+            "labelLimit": 260
+          }
         },
-        "y": {"aggregate": "count", "title": "Number of Airports"},
+        "x": {
+          "aggregate": "count",
+          "type": "quantitative",
+          "title": "Number of airports",
+          "axis": {
+            "format": ",d"
+          }
+        },
         "color": {
-          "field": "type",
+          "field": "airport_type",
           "type": "nominal",
+          "title": "Type of airport",
           "scale": {
             "domain": [
-              "closed",
-              "heliport",
-              "large_airport",
-              "medium_airport",
-              "seaplane_base",
-              "small_airport"
+              "Small airport",
+              "Medium airport",
+              "Large airport",
+              "Heliport",
+              "Seaplane base",
+              "Closed"
             ],
             "range": [
-              "#d62728",
-              "#1f77b4",
-              "#2ca02c",
-              "#ff7f0e",
-              "#9467bd",
-              "#8c564b"
+              "#0072B2",
+              "#E69F00",
+              "#D55E00",
+              "#56B4E9",
+              "#009E73",
+              "#999999"
             ]
-          },
-          "title": "Type of Airport",
-          "legend": {"title": "Type of Airport"}
+          }
         },
         "tooltip": [
-          {"field": "local_region", "type": "nominal", "title": "Local Region"},
-          {"field": "type", "type": "nominal", "title": "Type of Airport"},
+          {
+            "field": "region_name",
+            "type": "nominal",
+            "title": "State or territory"
+          },
+          {
+            "field": "airport_type",
+            "type": "nominal",
+            "title": "Type of airport"
+          },
           {
             "aggregate": "count",
             "type": "quantitative",
-            "title": "Number of Airports"
+            "title": "Number of airports",
+            "format": ",d"
           }
         ]
       }
@@ -83,37 +119,34 @@
     {
       "mark": {
         "type": "text",
-        "align": "center",
+        "align": "left",
         "baseline": "middle",
-        "dy": -10,
-        "color": "black"
+        "dx": 4,
+        "color": "#333333"
       },
       "encoding": {
-        "text": {"aggregate": "count", "field": "type", "type": "quantitative"},
-        "x": {"field": "local_region", "type": "nominal"},
-        "y": {"aggregate": "count", "type": "quantitative"}
-      }
-    },
-    {
-      "mark": {
-        "type": "text",
-        "align": "center",
-        "baseline": "top",
-        "fontSize": 14,
-        "fontWeight": "bold",
-        "color": "brown", 
-        "dx": 0,
-        "dy": -15
-      },
-      "encoding": {
-        "text": {
-          "value": "QLD has the highest total number of airports."
+        "y": {
+          "field": "region_name",
+          "type": "nominal",
+          "sort": "-x"
         },
-        "x": {"value": 200}, 
-        "y": {"value": 20}
+        "x": {
+          "aggregate": "count",
+          "type": "quantitative"
+        },
+        "text": {
+          "aggregate": "count",
+          "type": "quantitative",
+          "format": ",d"
+        }
       }
     }
   ],
   "width": 400,
-  "height": 400
+  "height": 320,
+  "config": {
+    "axisY": {
+      "labelLimit": 260
+    }
+  }
 }

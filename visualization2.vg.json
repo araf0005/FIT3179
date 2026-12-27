@@ -1,6 +1,14 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Line chart showing total aircraft traffic per airport from 2016 to 2022, with airport selection.",
+  "description": "Line chart of total aircraft movements per airport from 2009 to 2023, with an airport selector.",
+  "title": {
+    "text": "Flights per airport, 2009 to 2023",
+    "subtitle": [
+      "Across these 20 airports, flights fell 60% in 2020 and",
+      "were back to 95% of 2019 levels by 2023."
+    ],
+    "anchor": "start"
+  },
   "data": {
     "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/Cleaned%20Aircraft%20Traffic.csv",
     "format": {
@@ -13,16 +21,25 @@
       "as": "parsed_year"
     },
     {
-      "filter": "isValid(datum['parsed_year']) && isValid(datum['total_flights'])"
+      "calculate": "toNumber(datum['total_flights'])",
+      "as": "flights"
     },
     {
-      "filter": "datum['parsed_year'] >= 2016 && datum['parsed_year'] <= 2022"
+      "filter": "isValid(datum['parsed_year']) && isValid(datum['flights'])"
+    },
+    {
+      "filter": "datum['parsed_year'] >= 2009 && datum['parsed_year'] <= 2023"
     }
   ],
-  "selection": {
-    "airport_select": {
-      "type": "multi",
-      "fields": ["AIRPORT"],
+  "params": [
+    {
+      "name": "airport_select",
+      "select": {
+        "type": "point",
+        "fields": [
+          "AIRPORT"
+        ]
+      },
       "bind": {
         "input": "select",
         "options": [
@@ -48,41 +65,99 @@
           "SYDNEY",
           "TOWNSVILLE"
         ],
-        "name": "Select Airports"
+        "labels": [
+          "All airports",
+          "Adelaide",
+          "Ballina",
+          "Brisbane",
+          "Cairns",
+          "Canberra",
+          "Darwin",
+          "Gold Coast",
+          "Hamilton Island",
+          "Hobart",
+          "Karratha",
+          "Launceston",
+          "Mackay",
+          "Melbourne",
+          "Newcastle",
+          "Perth",
+          "Proserpine",
+          "Rockhampton",
+          "Sunshine Coast",
+          "Sydney",
+          "Townsville"
+        ],
+        "name": "Highlight an airport: "
       }
     }
-  },
+  ],
   "mark": {
     "type": "line",
-    "tooltip": true
+    "point": {
+      "size": 20
+    }
   },
   "encoding": {
     "x": {
       "field": "parsed_year",
       "type": "quantitative",
       "title": "Year",
-      "scale": {"domain": [2016, 2022]},
-      "axis": {"format": "d"}
+      "scale": {
+        "domain": [
+          2009,
+          2023
+        ]
+      },
+      "axis": {
+        "format": "d",
+        "tickMinStep": 1
+      }
     },
     "y": {
-      "field": "total_flights",
+      "field": "flights",
       "type": "quantitative",
-      "title": "Total Aircraft Traffic"
+      "title": "Aircraft movements (flights)",
+      "axis": {
+        "format": ",d"
+      }
     },
     "color": {
       "field": "AIRPORT",
       "type": "nominal",
       "title": "Airport",
-      "legend": {"orient": "right"}
+      "scale": {
+        "scheme": "tableau20"
+      },
+      "legend": {
+        "orient": "right"
+      }
     },
     "opacity": {
-      "condition": {"selection": "airport_select", "value": 1},
-      "value": 0.2
+      "condition": {
+        "param": "airport_select",
+        "value": 1
+      },
+      "value": 0.15
     },
     "tooltip": [
-      {"field": "AIRPORT", "type": "nominal", "title": "Airport Name"},
-      {"field": "parsed_year", "type": "quantitative", "title": "Year"},
-      {"field": "total_flights", "type": "quantitative", "title": "Total Flights"}
+      {
+        "field": "AIRPORT",
+        "type": "nominal",
+        "title": "Airport"
+      },
+      {
+        "field": "parsed_year",
+        "type": "quantitative",
+        "title": "Year",
+        "format": "d"
+      },
+      {
+        "field": "flights",
+        "type": "quantitative",
+        "title": "Flights",
+        "format": ",d"
+      }
     ]
   },
   "width": 380,

@@ -4,7 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Abdul Rafay">
+    <meta name="description" content="Interactive Vega-Lite visualisation of Australian airports and airline traffic, 2009 to 2023, by Abdul Rafay.">
     <title>Australian Airline Traffic</title>
+
+    <!-- Fonts used in the styles below -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
 
     <!-- Vega and Vega-Lite Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
@@ -15,18 +22,43 @@
         /* General Styling */
         body {
             font-family: 'Open Sans', sans-serif;
-            background-color: #e6f7ff;
+            background-color: #f3f7fb;
             margin: 0;
             padding: 0;
             color: #1d1d1f;
+            line-height: 1.5;
+        }
+
+        header {
+            text-align: center;
+            padding: 24px 15px 8px;
         }
 
         h1 {
             font-family: 'Montserrat', sans-serif;
-            text-align: center;
-            margin: 20px 0;
-            border: 2px solid #00008b;
+            margin: 0 auto 8px;
+            max-width: 1170px;
+            border: 2px solid #08306b;
             padding: 10px;
+            color: #08306b;
+        }
+
+        h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.15rem;
+            margin: 0 0 8px;
+            color: #08306b;
+        }
+
+        .byline {
+            margin: 0;
+            color: #555555;
+            font-size: 0.95rem;
+        }
+
+        .intro {
+            max-width: 900px;
+            margin: 8px auto 0;
         }
 
         .container {
@@ -34,7 +66,7 @@
             flex-direction: column;
             gap: 40px;
             max-width: 1200px;
-            margin: 40px auto;
+            margin: 30px auto;
             padding: 0 15px;
         }
 
@@ -55,7 +87,7 @@
             padding: 15px;
             box-sizing: border-box;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-            overflow: hidden; /* Prevents map overflow */
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -63,8 +95,8 @@
 
         .map-container {
             flex: 1;
-            min-width: 785px;
-            max-width: 500px;
+            min-width: 300px;
+            max-width: 785px;
             min-height: 600px;
             background-color: white;
             border-radius: 10px;
@@ -74,6 +106,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow-x: auto;
         }
 
         .graph {
@@ -86,68 +119,65 @@
             min-width: 300px;
             max-width: 600px;
             padding: 20px;
-            background-color: #f9f9f9;
+            background-color: #ffffff;
             border-radius: 10px;
             box-sizing: border-box;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
             display: flex;
             flex-direction: column;
-            align-items: center;
             justify-content: center;
-            text-align: center;
         }
 
-        .graph5-wrapper {
-            overflow: hidden;
-            max-width: 100%;
-            padding-bottom: 15px;
+        .description p {
+            margin: 0 0 10px;
         }
 
-        .graph-row {
+        .full-width {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
             display: flex;
-            gap: 20px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .graph-row > div {
-            flex: 1;
-            min-width: 250px;
-            max-width: 300px;
-        }
-
-        .vega-embed {
-            width: 100% !important;
-            height: 100% !important;
+            justify-content: center;
         }
 
         .pie-description {
-            flex: 1;
-            min-width: 300px;
-            max-width: auto;
-            margin: 0 auto;
             padding: 20px;
-            background-color: #f9f9f9;
+            background-color: #ffffff;
             border-radius: 10px;
             box-sizing: border-box;
-            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        footer {
+            max-width: 1170px;
+            margin: 0 auto 40px;
+            padding: 15px;
+            font-size: 0.9rem;
+            color: #444444;
+            border-top: 1px solid #d0d7de;
+        }
+
+        footer p {
+            margin: 4px 0;
+        }
+
+        a {
+            color: #08519c;
         }
 
         /* Responsive adjustments */
         @media (max-width: 768px) {
             .graph-description-container {
                 flex-direction: column;
-                gap: 20px;
             }
 
             .graph-container,
-            .description {
-                max-width: auto;
-            }
-
-            .graph-row {
-                flex-direction: column;
-                align-items: center;
+            .description,
+            .map-container {
+                max-width: none;
             }
         }
     </style>
@@ -155,77 +185,89 @@
 
 <body>
 
-    <h1>Australian Airline Traffic</h1>
+    <header>
+        <h1>Australian Airline Traffic</h1>
+        <p class="byline">By Abdul Rafay · First published October 2024 · Updated December 2026</p>
+        <p class="intro">Where Australia's airports are, how busy its 20 main airports have been from 2009 to 2023, and
+            how the COVID-19 pandemic changed air travel.</p>
+    </header>
 
-    <div class="container">
-        <div class="graph-description-container">
+    <main class="container">
+
+        <section class="graph-description-container">
             <div class="map-container">
                 <div class="graph" id="graph1"></div>
             </div>
             <div class="description">
-                <h2>This interactive map displays airports across Australia, with each airport represented by a circle
-                    whose color reflects elevation.</h2>
-                <h3>Users can hover over an airport to reveal details like ID, code, type, name, and municipality.</h3>
-                <p>This visualization helps explore the geographic distribution and characteristics of Australian
-                    airports, including elevation differences and types.</p>
+                <h2>Where the airports are</h2>
+                <p>Each circle is an airport or helipad with a recorded elevation. Larger, darker circles sit higher
+                    above sea level.</p>
+                <p>Move the slider to show only higher sites. Above 4,000 ft only nine remain, most of them in the
+                    Australian Alps of New South Wales and Victoria.</p>
+                <p>Hover over a circle to see the airport's name, code, type, town, state and elevation.</p>
             </div>
-        </div>
+        </section>
 
-        <div class="graph-description-container">
+        <section class="graph-description-container">
             <div class="description">
-                <p>This interactive line chart displays the total aircraft traffic per airport from 2016 to 2022. Each
-                    line represents an individual airport, with the X-axis showing the years and the Y-axis showing the
-                    total number of flights. The chart allows users to select specific airports using a dropdown menu
-                    labeled "Select Airports," helping them focus on one or multiple airports at a time. When selected,
-                    the relevant lines become more prominent, while non-selected airports appear with reduced opacity.
-
-                    Users can hover over points on the lines to view detailed tooltips, showing the airport name, year,
-                    and total flights for that data point.</p>
+                <h2>How busy the main airports are</h2>
+                <p>Each line shows the number of aircraft movements (flights) at one airport each year from 2009 to
+                    2023. Sydney, Melbourne and Brisbane are by far the busiest.</p>
+                <p>Across all 20 airports, flights fell by 60% in 2020 when COVID-19 travel restrictions began, and were
+                    back to 95% of their 2019 level by 2023.</p>
+                <p>Use the menu to highlight one airport, and hover over a point to see its exact number of flights.</p>
             </div>
             <div class="graph-container">
                 <div class="graph" id="graph2"></div>
             </div>
-        </div>
+        </section>
 
-        <div class="graph-description-container">
+        <section class="graph-description-container">
             <div class="graph-container">
                 <div class="graph" id="graph3"></div>
             </div>
             <div class="graph-container">
                 <div class="graph" id="graph4"></div>
             </div>
-        </div>
+        </section>
 
-        <div class="graph-description-container">
+        <section class="graph-description-container">
             <div class="description">
-                <p>An interactive visualization displaying monthly domestic and international passenger traffic per
-                    airport for selected years (2009-2013) using two area charts. Users can select a year to compare
-                    monthly trends, with data color-coded by airport.</p>
+                <h2>Passengers through the year</h2>
+                <p>Monthly domestic and international passengers (arrivals plus departures) at each airport, stacked
+                    so the top edge is the total. Choose a year to compare seasons, or pick 2020 and 2021 to see how
+                    international travel almost stopped.</p>
             </div>
             <div class="description">
-                <p>An interactive bar chart showing the number of airports per local region, with filtering by airport
-                    type. Users select types to explore distribution patterns, with labels displaying counts.</p>
+                <h2>Airports by state and territory</h2>
+                <p>The number of airports in each state and territory, coloured by type. Choose a type, such as
+                    heliports or large airports, to see where they are concentrated.</p>
             </div>
+        </section>
+
+        <section class="full-width">
+            <div id="graph5"></div>
+        </section>
+        <div class="pie-description">
+            <h2>What kind of passengers each airport serves</h2>
+            <p>Each pie shows one airport's passengers from 2009 to 2023, split into domestic and international arrivals
+                and departures. Choose a state or territory to compare its airports, and hover over a slice to see the
+                number of passengers and its share.</p>
         </div>
 
-        <div class="container">
-            <div class="graph5-wrapper">
-                <div class="graph-row" id="graph5"></div>
-            </div>
-            <div class="pie-description">
-                <p>This visualization presents faceted pie charts showing passenger traffic per airport across various
-                    categories. A state selection dropdown allows users to filter airports by state.</p>
-            </div>
-        </div>
+    </main>
 
-        <div class="graph-description-container"></div>
-            <div class="pie-description">
-                References: <a href="https://data.humdata.org/dataset/ourairports-aus">Our Airports Australia Dataset</a> and
-                <a href="https://www.bitre.gov.au/publications/ongoing/airport_traffic_data">BITRE Airport Traffic
-                    Data</a>
-            </div>
-        </div>
-    </div>
+    <footer>
+        <p><strong>Data:</strong> <a href="https://data.humdata.org/dataset/ourairports-aus">OurAirports Australia
+                dataset</a> (airport locations, types and elevations) and <a
+                href="https://www.bitre.gov.au/publications/ongoing/airport_traffic_data">airport traffic data from the
+                Bureau of Infrastructure and Transport Research Economics (BITRE)</a>. Traffic figures use full
+            calendar years, 2009 to 2023.</p>
+        <p><strong>Built with:</strong> Vega-Lite. The JSON specification for each chart is in the <a
+                href="https://github.com/araf0005/FIT3179">GitHub repository</a>.</p>
+        <p>Created by Abdul Rafay for FIT3179 Data Visualisation, Monash University. First published October 2024;
+            updated December 2026.</p>
+    </footer>
 
     <script>
         function embedGraph(id, filePath) {

@@ -1,81 +1,289 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Faceted pie charts showing passenger traffic per airport, with state selection.",
+  "description": "Pie charts of each airport's passenger mix (domestic and international arrivals and departures), 2009 to 2023, with a state filter.",
+  "title": {
+    "text": "Passenger mix at each airport, 2009 to 2023",
+    "subtitle": "Share of all passengers who were domestic or international arrivals or departures",
+    "anchor": "start"
+  },
   "data": {
     "url": "https://raw.githubusercontent.com/araf0005/FIT3179/refs/heads/main/PassengerTraffic.csv"
   },
-  "transform": [
-    {
-      "lookup": "AIRPORT",
-      "from": {
-        "data": {
-          "values": [
-            {"AIRPORT": "ADELAIDE", "STATE": "SA"},
-            {"AIRPORT": "BALLINA", "STATE": "NSW"},
-            {"AIRPORT": "BRISBANE", "STATE": "QLD"},
-            {"AIRPORT": "CAIRNS", "STATE": "QLD"},
-            {"AIRPORT": "CANBERRA", "STATE": "ACT"},
-            {"AIRPORT": "DARWIN", "STATE": "NT"},
-            {"AIRPORT": "GOLD COAST", "STATE": "QLD"},
-            {"AIRPORT": "HAMILTON ISLAND", "STATE": "QLD"},
-            {"AIRPORT": "HOBART", "STATE": "TAS"},
-            {"AIRPORT": "KARRATHA", "STATE": "WA"},
-            {"AIRPORT": "LAUNCESTON", "STATE": "TAS"},
-            {"AIRPORT": "MACKAY", "STATE": "QLD"},
-            {"AIRPORT": "MELBOURNE", "STATE": "VIC"},
-            {"AIRPORT": "NEWCASTLE", "STATE": "NSW"},
-            {"AIRPORT": "PERTH", "STATE": "WA"},
-            {"AIRPORT": "PROSERPINE", "STATE": "QLD"},
-            {"AIRPORT": "ROCKHAMPTON", "STATE": "QLD"},
-            {"AIRPORT": "SUNSHINE COAST", "STATE": "QLD"},
-            {"AIRPORT": "SYDNEY", "STATE": "NSW"},
-            {"AIRPORT": "TOWNSVILLE", "STATE": "QLD"}
-          ]
-        },
-        "key": "AIRPORT",
-        "fields": ["STATE"]
-      }
-    },
-    {
-      "fold": ["INBOUND DOM", "OUTBOUND DOM", "INBOUND INTERNAT", "OUTBOUND INTERNAT"],
-      "as": ["category", "value"]
-    },
-    {
-      "aggregate": [{"op": "sum", "field": "value", "as": "total_value"}],
-      "groupby": ["AIRPORT", "category", "STATE"]
-    },
-    {
-      "filter": "(!state_selection || datum.STATE === state_selection)"
-    }
-  ],
   "params": [
     {
       "name": "state_selection",
       "value": null,
       "bind": {
         "input": "select",
-        "options": [null, "ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"],
-        "labels": ["All", "ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"],
-        "name": "Select State: "
+        "options": [
+          null,
+          "Australian Capital Territory",
+          "New South Wales",
+          "Northern Territory",
+          "Queensland",
+          "South Australia",
+          "Tasmania",
+          "Victoria",
+          "Western Australia"
+        ],
+        "labels": [
+          "All states and territories",
+          "Australian Capital Territory",
+          "New South Wales",
+          "Northern Territory",
+          "Queensland",
+          "South Australia",
+          "Tasmania",
+          "Victoria",
+          "Western Australia"
+        ],
+        "name": "Select state or territory: "
       }
+    }
+  ],
+  "transform": [
+    {
+      "filter": "toNumber(datum.Year) >= 2009 && toNumber(datum.Year) <= 2023"
+    },
+    {
+      "lookup": "AIRPORT",
+      "from": {
+        "data": {
+          "values": [
+            {
+              "AIRPORT": "ADELAIDE",
+              "STATE": "South Australia"
+            },
+            {
+              "AIRPORT": "BALLINA",
+              "STATE": "New South Wales"
+            },
+            {
+              "AIRPORT": "BRISBANE",
+              "STATE": "Queensland"
+            },
+            {
+              "AIRPORT": "CAIRNS",
+              "STATE": "Queensland"
+            },
+            {
+              "AIRPORT": "CANBERRA",
+              "STATE": "Australian Capital Territory"
+            },
+            {
+              "AIRPORT": "DARWIN",
+              "STATE": "Northern Territory"
+            },
+            {
+              "AIRPORT": "GOLD COAST",
+              "STATE": "Queensland"
+            },
+            {
+              "AIRPORT": "HAMILTON ISLAND",
+              "STATE": "Queensland"
+            },
+            {
+              "AIRPORT": "HOBART",
+              "STATE": "Tasmania"
+            },
+            {
+              "AIRPORT": "KARRATHA",
+              "STATE": "Western Australia"
+            },
+            {
+              "AIRPORT": "LAUNCESTON",
+              "STATE": "Tasmania"
+            },
+            {
+              "AIRPORT": "MACKAY",
+              "STATE": "Queensland"
+            },
+            {
+              "AIRPORT": "MELBOURNE",
+              "STATE": "Victoria"
+            },
+            {
+              "AIRPORT": "NEWCASTLE",
+              "STATE": "New South Wales"
+            },
+            {
+              "AIRPORT": "PERTH",
+              "STATE": "Western Australia"
+            },
+            {
+              "AIRPORT": "PROSERPINE",
+              "STATE": "Queensland"
+            },
+            {
+              "AIRPORT": "ROCKHAMPTON",
+              "STATE": "Queensland"
+            },
+            {
+              "AIRPORT": "SUNSHINE COAST",
+              "STATE": "Queensland"
+            },
+            {
+              "AIRPORT": "SYDNEY",
+              "STATE": "New South Wales"
+            },
+            {
+              "AIRPORT": "TOWNSVILLE",
+              "STATE": "Queensland"
+            }
+          ]
+        },
+        "key": "AIRPORT",
+        "fields": [
+          "STATE"
+        ]
+      }
+    },
+    {
+      "filter": "!state_selection || datum.STATE === state_selection"
+    },
+    {
+      "fold": [
+        "INBOUND DOM",
+        "OUTBOUND DOM",
+        "INBOUND INTERNAT",
+        "OUTBOUND INTERNAT"
+      ],
+      "as": [
+        "category_code",
+        "value"
+      ]
+    },
+    {
+      "calculate": "toNumber(datum.value)",
+      "as": "value"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "sum",
+          "field": "value",
+          "as": "passengers"
+        }
+      ],
+      "groupby": [
+        "AIRPORT",
+        "STATE",
+        "category_code"
+      ]
+    },
+    {
+      "calculate": "{'INBOUND DOM': 'Domestic arrivals', 'OUTBOUND DOM': 'Domestic departures', 'INBOUND INTERNAT': 'International arrivals', 'OUTBOUND INTERNAT': 'International departures'}[datum.category_code]",
+      "as": "category"
+    },
+    {
+      "joinaggregate": [
+        {
+          "op": "sum",
+          "field": "passengers",
+          "as": "airport_total"
+        }
+      ],
+      "groupby": [
+        "AIRPORT"
+      ]
+    },
+    {
+      "calculate": "datum.airport_total > 0 ? datum.passengers / datum.airport_total : 0",
+      "as": "share"
     }
   ],
   "facet": {
     "field": "AIRPORT",
     "type": "nominal",
-    "columns": 4
+    "title": null,
+    "header": {
+      "labelFontSize": 11,
+      "labelFontWeight": "bold"
+    }
   },
+  "columns": 5,
   "spec": {
-    "mark": {"type": "arc", "innerRadius": 0},
+    "width": 110,
+    "height": 110,
+    "mark": {
+      "type": "arc",
+      "innerRadius": 0,
+      "stroke": "white",
+      "strokeWidth": 0.5
+    },
     "encoding": {
-      "theta": {"field": "total_value", "type": "quantitative"},
-      "color": {"field": "category", "type": "nominal"},
+      "theta": {
+        "field": "passengers",
+        "type": "quantitative",
+        "stack": true
+      },
+      "order": {
+        "field": "category",
+        "type": "nominal",
+        "sort": "ascending"
+      },
+      "color": {
+        "field": "category",
+        "type": "nominal",
+        "title": "Passenger type",
+        "scale": {
+          "domain": [
+            "Domestic arrivals",
+            "Domestic departures",
+            "International arrivals",
+            "International departures"
+          ],
+          "range": [
+            "#6baed6",
+            "#08519c",
+            "#fdae6b",
+            "#d94801"
+          ]
+        },
+        "legend": {
+          "orient": "top",
+          "columns": 4,
+          "labelLimit": 220,
+          "columnPadding": 20
+        }
+      },
       "tooltip": [
-        {"field": "AIRPORT", "type": "nominal", "title": "Airport"},
-        {"field": "category", "type": "nominal", "title": "Category"},
-        {"field": "total_value", "type": "quantitative", "title": "Total Value"}
+        {
+          "field": "AIRPORT",
+          "type": "nominal",
+          "title": "Airport"
+        },
+        {
+          "field": "STATE",
+          "type": "nominal",
+          "title": "State or territory"
+        },
+        {
+          "field": "category",
+          "type": "nominal",
+          "title": "Passenger type"
+        },
+        {
+          "field": "passengers",
+          "type": "quantitative",
+          "title": "Passengers",
+          "format": ",d"
+        },
+        {
+          "field": "share",
+          "type": "quantitative",
+          "title": "Share of airport total",
+          "format": ".1%"
+        }
       ]
     }
   },
-  "view": {"stroke": null}
+  "resolve": {
+    "scale": {
+      "theta": "independent"
+    }
+  },
+  "view": {
+    "stroke": null
+  }
 }
